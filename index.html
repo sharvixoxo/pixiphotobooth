@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="kitty">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PURI-PIXEL ★ '98 — Kawaii 90s Photobooth</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="dither-bg" aria-hidden="true"></div>
+
+  <!-- Top Arcade / RPG HUD Bar -->
+  <header class="hud-bar pixel-box">
+    <div class="hud-brand">
+      <img id="hud-mascot" class="hud-mascot" alt="Mascot" />
+      <div>
+        <h1 class="brand-title">PURI-PIXEL ★ '98</h1>
+        <p class="brand-sub">90s KAWAII PURIKURA STUDIO</p>
+      </div>
+    </div>
+
+    <div class="hud-controls">
+      <div class="theme-switcher" role="group" aria-label="Character Theme">
+        <span class="hud-label">SKIN:</span>
+        <button class="pixel-btn theme-btn active" data-theme-id="kitty" title="Ribbon Kitty">Kitty</button>
+        <button class="pixel-btn theme-btn" data-theme-id="bunny" title="Berry Bunny">Bunny</button>
+        <button class="pixel-btn theme-btn" data-theme-id="pup" title="Cloud Pup">Cloud</button>
+        <button class="pixel-btn theme-btn" data-theme-id="jester" title="Night Jester">Jester</button>
+        <button class="pixel-btn theme-btn" data-theme-id="pudding" title="Pudding Pup">Pudding</button>
+      </div>
+
+      <button id="mute-btn" class="pixel-btn icon-btn" title="Toggle 8-bit Sound">
+        SFX: ON
+      </button>
+    </div>
+  </header>
+
+  <main class="studio-grid">
+    <!-- LEFT: Camera & Capture Booth -->
+    <section class="panel pixel-box camera-panel">
+      <div class="panel-header">
+        <span>[1] PIXEL VIEWFINDER</span>
+        <span id="slot-counter" class="badge">SHOTS: 0/4</span>
+      </div>
+
+      <div class="viewfinder-bezel">
+        <div class="viewfinder-topbar">
+          <span class="rec-dot">● REC</span>
+          <span id="cam-status-text">READY</span>
+        </div>
+
+        <div class="viewfinder-stage">
+          <video id="webcam-video" autoplay playsinline muted hidden></video>
+          <canvas id="preview-canvas" width="480" height="360"></canvas>
+
+          <div id="camera-placeholder" class="camera-placeholder">
+            <img id="placeholder-mascot" class="bounce-sprite" alt="Mascot" />
+            <p class="placeholder-title">INSERT COIN TO SNAP!</p>
+            <p class="placeholder-desc">Start your webcam, upload photos, or try instant demo shots.</p>
+            <div class="placeholder-actions">
+              <button id="start-cam-btn" class="pixel-btn primary-btn">START CAMERA</button>
+              <button id="demo-fill-btn" class="pixel-btn">DEMO SHOTS ★</button>
+            </div>
+          </div>
+
+          <div id="countdown-overlay" class="countdown-overlay hidden">3</div>
+          <div id="flash-overlay" class="flash-overlay"></div>
+        </div>
+      </div>
+
+      <!-- Capture Controls -->
+      <div class="capture-actions">
+        <button id="auto-strip-btn" class="pixel-btn primary-btn">★ AUTO STRIP</button>
+        <button id="snap-one-btn" class="pixel-btn">SNAP 1</button>
+        <label class="pixel-btn file-btn">
+          UPLOAD PHOTO
+          <input id="photo-upload-input" type="file" accept="image/*" multiple hidden />
+        </label>
+        <button id="demo-quick-btn" class="pixel-btn" title="Fill with cute pixel demo portraits">DEMO</button>
+      </div>
+
+      <!-- Camera Options Row -->
+      <div class="options-row">
+        <div class="option-group">
+          <span class="opt-label">LAYOUT:</span>
+          <button class="pixel-btn sm-btn layout-btn active" data-layout="strip4">4-CUT</button>
+          <button class="pixel-btn sm-btn layout-btn" data-layout="grid2x2">2x2</button>
+          <button class="pixel-btn sm-btn layout-btn" data-layout="polaroid">1-BIG</button>
+        </div>
+
+        <div class="option-group">
+          <span class="opt-label">TIMER:</span>
+          <button class="pixel-btn sm-btn timer-btn active" data-seconds="3">3S</button>
+          <button class="pixel-btn sm-btn timer-btn" data-seconds="5">5S</button>
+          <button class="pixel-btn sm-btn timer-btn" data-seconds="0">OFF</button>
+        </div>
+
+        <div class="option-group">
+          <button id="mirror-btn" class="pixel-btn sm-btn active" title="Mirror webcam">MIRROR: ON</button>
+        </div>
+      </div>
+
+      <!-- Filters Selector -->
+      <div class="sub-section">
+        <div class="sub-header">
+          <span>PIXEL FILTERS</span>
+          <label class="inline-check">
+            <input type="checkbox" id="apply-existing-filter" checked />
+            <span>Apply to captured shots</span>
+          </label>
+        </div>
+        <div id="filter-grid" class="filter-grid"></div>
+      </div>
+    </section>
+
+    <!-- RIGHT: Strip Preview & Purikura Decoration Studio -->
+    <section class="panel pixel-box studio-panel">
+      <div class="panel-header">
+        <span>[2] PURIKURA DECORATOR</span>
+        <span class="badge" id="mode-badge">MODE: STICKERS</span>
+      </div>
+
+      <div class="decorator-workspace">
+        <!-- Interactive Final Strip Canvas -->
+        <div class="strip-stage-wrap">
+          <div class="strip-canvas-frame">
+            <canvas id="strip-canvas" width="380" height="760"></canvas>
+          </div>
+          <p class="canvas-hint" id="canvas-hint">
+            Tip: Click a sticker to place it, then drag to move!
+          </p>
+
+          <!-- Slot Quick Retake Bar -->
+          <div id="slot-actions-bar" class="slot-actions-bar"></div>
+        </div>
+
+        <!-- Toolbox Tabs & Panels -->
+        <div class="toolbox">
+          <div class="tab-row" role="tablist">
+            <button class="pixel-btn tab-btn active" data-tab="stickers">STICKERS</button>
+            <button class="pixel-btn tab-btn" data-tab="frames">FRAMES</button>
+            <button class="pixel-btn tab-btn" data-tab="doodle">DOODLE</button>
+          </div>
+
+          <!-- TAB 1: STICKERS -->
+          <div class="tab-pane active" id="tab-stickers">
+            <div class="sticker-toolbar">
+              <span class="opt-label">CLICK TO STAMP:</span>
+              <label class="pixel-btn sm-btn file-btn">
+                + CUSTOM PNG
+                <input id="custom-sticker-input" type="file" accept="image/*" multiple hidden />
+              </label>
+            </div>
+            <div class="sticker-filter-row" role="group" aria-label="Sticker Category">
+              <button class="pixel-btn sm-btn sticker-cat-btn active" data-cat="all">ALL</button>
+              <button class="pixel-btn sm-btn sticker-cat-btn" data-cat="characters">CHARS</button>
+              <button class="pixel-btn sm-btn sticker-cat-btn" data-cat="motifs">CUTE</button>
+              <button class="pixel-btn sm-btn sticker-cat-btn" data-cat="y2k">Y2K</button>
+              <button class="pixel-btn sm-btn sticker-cat-btn" data-cat="custom">MY PNG</button>
+            </div>
+            <div id="sticker-tray" class="sticker-tray"></div>
+
+            <!-- Selected Sticker Controls -->
+            <div id="sticker-inspector" class="inspector-box">
+              <div class="inspector-empty" id="inspector-empty">
+                Select a sticker on your strip to resize, rotate, or flip it.
+              </div>
+              <div class="inspector-controls hidden" id="inspector-controls">
+                <div class="inspector-row">
+                  <span class="opt-label">SIZE</span>
+                  <input id="sticker-size" type="range" min="24" max="180" value="64" />
+                  <span id="sticker-size-val" class="val-readout">64px</span>
+                </div>
+                <div class="inspector-row">
+                  <span class="opt-label">ROTATE</span>
+                  <input id="sticker-rot" type="range" min="-180" max="180" value="0" />
+                  <span id="sticker-rot-val" class="val-readout">0°</span>
+                </div>
+                <div class="inspector-btns">
+                  <button id="sticker-flip-btn" class="pixel-btn sm-btn">FLIP H</button>
+                  <button id="sticker-front-btn" class="pixel-btn sm-btn">FRONT</button>
+                  <button id="sticker-del-btn" class="pixel-btn sm-btn danger-btn">DELETE</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: FRAMES & CAPTIONS -->
+          <div class="tab-pane" id="tab-frames">
+            <div class="sub-header"><span>FRAME PATTERN</span></div>
+            <div id="frame-pattern-grid" class="chip-grid"></div>
+
+            <div class="sub-header" style="margin-top: 12px;"><span>FRAME COLOR</span></div>
+            <div id="frame-color-grid" class="swatch-grid"></div>
+
+            <div class="sub-header" style="margin-top: 12px;"><span>90s CAPTION & DATE</span></div>
+            <div class="caption-controls">
+              <input
+                id="caption-input"
+                class="pixel-input"
+                type="text"
+                maxlength="24"
+                value="KAWAII CLUB ★ '98"
+                placeholder="Enter pixel caption..."
+              />
+              <label class="inline-check">
+                <input type="checkbox" id="date-stamp-toggle" checked />
+                <span>Show '98 camera date stamp</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- TAB 3: PIXEL DOODLE PEN -->
+          <div class="tab-pane" id="tab-doodle">
+            <div class="sub-header"><span>BRUSH TYPE</span></div>
+            <div class="chip-grid">
+              <button class="pixel-btn sm-btn brush-type-btn active" data-brush="pixel">PIXEL PEN</button>
+              <button class="pixel-btn sm-btn brush-type-btn" data-brush="sparkle">SPARKLE ★</button>
+            </div>
+
+            <div class="sub-header" style="margin-top: 12px;"><span>INK COLOR</span></div>
+            <div id="doodle-color-grid" class="swatch-grid"></div>
+
+            <div class="inspector-row" style="margin-top: 12px;">
+              <span class="opt-label">SIZE</span>
+              <input id="doodle-size" type="range" min="2" max="14" value="4" />
+              <span id="doodle-size-val" class="val-readout">4px</span>
+            </div>
+
+            <div class="inspector-btns" style="margin-top: 12px;">
+              <button id="doodle-undo-btn" class="pixel-btn sm-btn">UNDO STROKE</button>
+              <button id="doodle-clear-btn" class="pixel-btn sm-btn danger-btn">CLEAR INK</button>
+            </div>
+          </div>
+
+          <!-- EXPORT ACTIONS -->
+          <div class="export-bar">
+            <button id="export-png-btn" class="pixel-btn primary-btn">SAVE PNG</button>
+            <button id="export-gif-btn" class="pixel-btn accent-btn">SAVE GIF ★</button>
+            <button id="reset-all-btn" class="pixel-btn danger-btn" title="Clear photos, stickers & doodles">RESET</button>
+          </div>
+          <p id="export-status" class="export-status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="retro-footer">
+    <span>PURI-PIXEL ★ '98 — Tip: Drop your own PNG stickers via "+ CUSTOM PNG" anytime!</span>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
